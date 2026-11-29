@@ -3,21 +3,20 @@ from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
 Base = declarative_base()
-engine = create_engine('sqlite:///library.db', connect_args={"check_same_thread": False})
+engine = create_engine('sqlite:///library.db')
 
 class Book(Base):
     __tablename__ = 'books'
-    id = Column(Integer, primary_key=True, index=True)
-    title = Column(String, nullable=False)
-    author = Column(String, nullable=False)
-    year = Column(Integer, nullable=False)
-    cover_url = Column(String, nullable=True)  # Added for Feature 5
+    id = Column(Integer, primary_key=True)
+    title = Column(String)
+    author = Column(String)
+    year = Column(Integer)
+    cover_url = Column(String, nullable=True)
 
-Base.metadata.create_all(bind=engine)
-SessionLocal = sessionmaker(bind=engine)
+Base.metadata.create_all(engine)
 
 def get_db():
-    db = SessionLocal()
+    db = sessionmaker(bind=engine)()
     try:
         yield db
     finally:

@@ -37,6 +37,19 @@ def get_book(book_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Book not found")
     return book
 
+#Pagination and Cover Upload (18 lines)
+@app.get("/books/", response_model=list[BookResponse])
+def get_paginated_books(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
+    return db.query(Book).offset(skip).limit(limit).all()
+
+@app.post("/books/{book_id}/cover")
+def upload_cover(book_id: int, file: UploadFile = File(...), db: Session = Depends(get_db)):
+    book = db.query(Book).filter(Book.id == book_id).first()
+    if not book:
+        raise HTTPException(status_code=404, detail="Book not found")
+    book.cover_url = f"https://storage.googleapis.com/library-db-backup/{file.filename}"
+    db.commit()
+    return {"message": "Cover uploaded successfully", "cover_url": book.cover_url}
 @app.put("/books/{book_id}", response_model=BookResponse)
 def update_book(book_id: int, book: BookModel, db: Session = Depends(get_db)):
     db_book = db.query(Book).filter(Book.id == book_id).first()
